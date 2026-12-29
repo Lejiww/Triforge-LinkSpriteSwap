@@ -4,5 +4,5 @@
     "graphics",
     "cosmetic"
   ],
-  "changes": "Its page opens the two places at once: Local sprites, with those of the mod, the ones you added and a line to add a file, then alttpr.com, with more than 500 to choose from. In that long list, L and R go from letter to letter."
+  "changes": "The animated preview moves at the game's own speed on a screen of more than 60 images a second (120, 144...): it ran too fast."
 }

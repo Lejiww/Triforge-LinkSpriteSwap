@@ -32,7 +32,7 @@ internal abstract class SpriteScreen : ModHdScreen
     private Question _question;
     private Rectangle _list, _animLeft, _animRight;
     private float _top, _visible = 12, _rowH = 1;   // the first line shown, how many are (whole ones, but under a finger), their height
-    private int _cursor, _anim, _pose, _poseTime, _mail, _clock;
+    private int _cursor, _anim, _pose, _poseTime, _mail, _clock, _stepped;
     private bool _animLocked;
 
     protected SpriteScreen(LinkSpriteSwapMod mod) => TheMod = mod;
@@ -148,7 +148,16 @@ internal abstract class SpriteScreen : ModHdScreen
         if (input.Click)
             Clicked(input.Mouse);
 
-        // The poses at the game's pace; every few seconds the next animation unless one was picked.
+        // The poses at the game's pace, 60 steps a second whatever the screen's pictures (Vaskie's, 144 a second: Link ran); behind,
+        // six steps at most are made up. Every few seconds the next animation, unless one was picked.
+        int now = (int)(Age * 60);
+        _stepped = Math.Clamp(_stepped, now - 6, now);
+        for (; _stepped < now; _stepped++)
+            StepPose();
+    }
+
+    private void StepPose()
+    {
         var poses = LinkPoses.All[_anim].Poses;
         if (++_poseTime >= poses[_pose].Frames)
         {
