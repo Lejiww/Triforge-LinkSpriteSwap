@@ -4,5 +4,5 @@
     "graphics",
     "cosmetic"
   ],
-  "changes": "The animated preview moves at the game's own speed on a screen of more than 60 images a second (120, 144...): it ran too fast."
+  "changes": "A new game file begins with the sprite you chose last: no need to choose it again for each new game. Options, Game file: Link in a new game file puts the game's own Link back."
 }

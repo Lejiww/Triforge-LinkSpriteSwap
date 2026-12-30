@@ -7,13 +7,14 @@ namespace LinkSpriteSwap;
 /// the mod's Sprites folder (the Link sprites of the randomizer community), each with an optional description
 /// in a .txt file of the same name. The mod's page (Options, Mods) opens the two places they are chosen in, with an animated preview:
 /// those of this device (<see cref="LocalScreen"/>) and those of alttpr.com (<see cref="SiteScreen"/>). Each game file keeps
-/// its own sprite (shown on the file select); a file that never chose one has the game's Link.
+/// its own sprite (shown on the file select); a new one begins with the sprite chosen last, or with the game's Link (a line of the
+/// options' Game file page).
 /// </summary>
 public sealed class LinkSpriteSwapMod : Mod
 {
     public override string Id => "LinkSpriteSwap";
     public override string Name => "Link sprite swap";
-    public override Version Version => new(1, 2, 1);
+    public override Version Version => new(1, 3, 0);
     public override string Author => "Triforge";
     public override string Description => "Changes the look of Link: choose among the sprites of alttpr.com, or add your own .zspr files.";
     public override string Website => "https://github.com/Lejiww/Triforge-LinkSpriteSwap";
@@ -73,11 +74,13 @@ public sealed class LinkSpriteSwapMod : Mod
         {
             if (e.Current == GameModule.FileSelect)
                 for (int file = 1; file <= 3; file++)
-                    _fileLooks[file] = (Find(ctx.FileData.GetOf<string>(file, "Sprite")) ?? Choices[0]).Sprite;
+                    _fileLooks[file] = Wears(ctx.FileData.GetOf<string>(file, "Sprite")).Sprite;
         });
         Game.Events.Game.FileStarted.Subscribe(_ => PutOn(ctx));
         Game.Events.Game.StateLoaded.Subscribe(_ => PutOn(ctx));
 
+        ctx.AddOption(OptionsPage.GameFile, "Link in a new game file", "The sprite you chose last, or the game's own Link. A game file that has its sprite keeps it.",
+            new[] { "Last sprite", "Original" }, () => NewFilesKeepIt ? 0 : 1, v => ctx.Settings.Set("NewFileKeeps", v == 0));
         ctx.AddMenu("Local sprites", () => new LocalScreen(this));
         ctx.AddMenu("alttpr.com", () => new SiteScreen(this));
     }
@@ -133,12 +136,18 @@ public sealed class LinkSpriteSwapMod : Mod
 
     private Choice Find(string key) => key == null ? null : Choices.Find(c => c.Key == key);
 
-    // A game file starts (or a save state of one is loaded): its own sprite, the game's Link if it never chose one.
+    // A new game file begins with the sprite chosen last.
+    private bool NewFilesKeepIt => _ctx.Settings.Get("NewFileKeeps", true);
+
+    // What a game file wears, by what is written in it: nothing in a new one; the game's Link when the sprite's file is gone.
+    private Choice Wears(string key) => Find(key ?? (NewFilesKeepIt ? _ctx.Settings.Get("Sprite", "original") : null)) ?? Choices[0];
+
+    // A game file starts (or a save state of one is loaded): its own sprite.
     private void PutOn(ModContext ctx)
     {
         if (ctx.FileData.File == 0)
             return;
-        var c = Find(ctx.FileData.Get<string>("Sprite")) ?? Choices[0];
+        var c = Wears(ctx.FileData.Get<string>("Sprite"));
         ctx.FileData.Set("Sprite", c.Key);
         if (c.Sprite != (Game.Graphics.Link.Current ?? Game.Graphics.Link.Original))
             Game.Graphics.Link.Apply(c.Sprite);
