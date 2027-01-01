@@ -14,7 +14,7 @@ public sealed class LinkSpriteSwapMod : Mod
 {
     public override string Id => "LinkSpriteSwap";
     public override string Name => "Link sprite swap";
-    public override Version Version => new(1, 3, 0);
+    public override Version Version => new(1, 3, 1);
     public override string Author => "Triforge";
     public override string Description => "Changes the look of Link: choose among the sprites of alttpr.com, or add your own .zspr files.";
     public override string Website => "https://github.com/Lejiww/Triforge-LinkSpriteSwap";

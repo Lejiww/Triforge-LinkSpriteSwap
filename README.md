@@ -1,4 +1,4 @@
-![Link sprite swap](Package/banner.png)
+<img src="Package/icon.png" alt="Link sprite swap" width="128">
 
 # Link sprite swap
 
